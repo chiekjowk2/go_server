@@ -46,3 +46,42 @@ func CreateUser(c *gin.Context){
 	users = append(users, newUser)
 	c.JSON(http.StatusCreated, newUser)
 }
+
+func DeleteUser(c *gin.Context){
+	strId := c.Param("id")
+	id, err := strconv.Atoi(strId)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+	for i , user := range users {
+		if user.ID == id {
+			users = append(users[:i], users[i+1:]...)
+			c.JSON(http.StatusOK, gin.H{"message": "User deleted"})
+			return
+		}
+	}
+	c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+}
+
+func UpdateUser(c *gin.Context){
+	strId := c.Param("id")
+	id, err := strconv.Atoi(strId)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+	var updatedUser models.User
+	if err := c.ShouldBindJSON(&updatedUser); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	for i, user := range users {
+		if user.ID == id {
+			users[i].Name = updatedUser.Name
+			c.JSON(http.StatusOK, users[i])
+			return
+		}
+	}
+	c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+}
